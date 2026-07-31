@@ -112,6 +112,8 @@ window.addEventListener('scroll', function () {
      5. CONTACT FORM VALIDATION + SUBMISSION
   --------------------------------------------------------- */
   var form = document.getElementById('contactForm');
+
+  if (form) {
   var successMessage = document.getElementById('formSuccess');
 
   var fields = {
@@ -210,6 +212,8 @@ window.addEventListener('scroll', function () {
   function showSuccess() {
     successMessage.textContent = 'Thank you! Your message has been received — our team will contact you shortly.';
   }
+  } // end if (form)
+
 /* ---------------------------------------------------------
    6. TRUST STATS COUNTER
 --------------------------------------------------------- */
@@ -258,5 +262,77 @@ if (counters.length > 0) {
 
   counterObserver.observe(document.querySelector(".trust-stats"));
 
+}
+
+/* ---------------------------------------------------------
+   7. SERVICES CAROUSEL DOTS
+--------------------------------------------------------- */
+var track = document.querySelector('.services-track');
+var dotsWrap = document.getElementById('servicesDots');
+
+if (track && dotsWrap) {
+  var slides = track.querySelectorAll('.service-slide');
+
+  slides.forEach(function (slide, index) {
+    var dot = document.createElement('div');
+    dot.className = 'dot' + (index === 0 ? ' active' : '');
+    dot.addEventListener('click', function () {
+      slide.scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' });
+    });
+    dotsWrap.appendChild(dot);
+  });
+
+  var dots = dotsWrap.querySelectorAll('.dot');
+
+  track.addEventListener('scroll', function () {
+    var scrollLeft = track.scrollLeft;
+    var closestIndex = 0;
+    var closestDistance = Infinity;
+
+    slides.forEach(function (slide, index) {
+      var distance = Math.abs(slide.offsetLeft - scrollLeft);
+      if (distance < closestDistance) {
+        closestDistance = distance;
+        closestIndex = index;
+      }
+    });
+
+    dots.forEach(function (dot, index) {
+      dot.classList.toggle('active', index === closestIndex);
+    });
+  }, { passive: true });
+
+  var prevBtn = document.getElementById('servicesPrev');
+  var nextBtn = document.getElementById('servicesNext');
+
+  function getCurrentSlideIndex() {
+    var scrollLeft = track.scrollLeft;
+    var closestIndex = 0;
+    var closestDistance = Infinity;
+    slides.forEach(function (slide, index) {
+      var distance = Math.abs(slide.offsetLeft - scrollLeft);
+      if (distance < closestDistance) {
+        closestDistance = distance;
+        closestIndex = index;
+      }
+    });
+    return closestIndex;
+  }
+
+  if (prevBtn) {
+    prevBtn.addEventListener('click', function () {
+      var current = getCurrentSlideIndex();
+      var target = Math.max(0, current - 1);
+      slides[target].scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' });
+    });
+  }
+
+  if (nextBtn) {
+    nextBtn.addEventListener('click', function () {
+      var current = getCurrentSlideIndex();
+      var target = Math.min(slides.length - 1, current + 1);
+      slides[target].scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' });
+    });
+  }
 }
 });
